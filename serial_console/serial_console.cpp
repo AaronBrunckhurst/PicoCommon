@@ -66,13 +66,19 @@ extern "C" void print_help_message()
 extern "C" void serial_poll()
 {
     // recive serial input
-    char read_char = getchar_timeout_us(1);
-    while ((read_char != PICO_ERROR_TIMEOUT) && (read_char != ERROR_CHAR))
+    // getchar_timeout_us returns a negative PICO_ERROR_* code when there is no input
+    // (PICO_ERROR_TIMEOUT is -1 in SDK 1.x but -2 in SDK 2.x), so keep the result as
+    // an int and stop on any negative value. Storing it in a char made the loop
+    // never exit on SDK 2.x, so serial_poll() never returned.
+    int read_result = getchar_timeout_us(1);
+    while ((read_result >= 0) && (read_result != ERROR_CHAR))
     {
+        char read_char = (char)read_result;
         //printf("serial_poll() <-\"%c\"|\"%d\" is \"%d\"\n", read_char, read_char, PICO_ERROR_TIMEOUT);
         if (isprint(read_char) || (read_char == NEWLINE))
         {
-            if(recive_buffer_index >= INPUT_BUFFER_SIZE)
+            // leave room for the '\0' written after each character
+            if(recive_buffer_index >= INPUT_BUFFER_SIZE - 1)
             {
                 recive_buffer_index = 0;
             }
@@ -95,8 +101,8 @@ extern "C" void serial_poll()
             }
         }
 
-    read_char = getchar_timeout_us(1);
-    }   
+    read_result = getchar_timeout_us(1);
+    }
 }
 
 bool first_index_of(const char* buffer, const unsigned int buffer_size, const char search_char, unsigned int* index)
