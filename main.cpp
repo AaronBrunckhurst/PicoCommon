@@ -5,11 +5,13 @@
 #include "serial_console/serial_console.h"
 #include "filesystem/filesystem.h"
 #include "http_server/http_server.h"
+#include "wifi_settings/wifi_settings.h"
 #include "system/temperture.h"
 
-#define WIFI_SSID "2WIRE484"
-#define WIFI_PASSWORD "0328357434"
+// Wi-Fi networks are not set here: add them over the serial console with
+// add_wifi <ssid> and set_wifi_password <password>, then reboot.
 #define HOST_NAME "sensor"
+#define WIFI_CONNECT_TIMEOUT_MS 10000
 
 void prepare_loop(int delay_in_seconds);
 void print_status();
@@ -33,15 +35,26 @@ int main() {
     http_server_debug_prints = true;
 
     register_default_commands();
+    wifi_settings_register_commands();
     add_command("status", "Prints the status", print_status);
     add_command("temp", "Prints the system temp", print_temp);
-    
+
     // init filesystem
     init_filesystem();
+    wifi_settings_load();
 
-    // init http server
-    int status = http_server_start(WIFI_SSID, WIFI_PASSWORD, HOST_NAME, 80);
-    printf("tcp_server start status: %d\n", status);
+    // join the strongest saved Wi-Fi network, then start the http server
+    wifi_network_t networks[WIFI_SETTINGS_MAX_NETWORKS];
+    unsigned int network_count = wifi_settings_networks(networks, WIFI_SETTINGS_MAX_NETWORKS);
+    if (network_count == 0) {
+        printf("No Wi-Fi networks saved. Use add_wifi <ssid>, set_wifi_password <password>, then reboot.\n");
+    } else {
+        int status = wifi_start_multi(networks, network_count, HOST_NAME, WIFI_CONNECT_TIMEOUT_MS);
+        if (status == WIFI_STATUS_SUCESS) {
+            status = http_server_listen(80);
+        }
+        printf("http server start status: %d (Wi-Fi \"%s\")\n", status, wifi_connected_ssid());
+    }
     // if (access_point_init(ACCESS_POINT_NAME, ACCESS_POINT_PASSWORD) != 0) {
     //     printf("Access point init failed");
     //     return -1;

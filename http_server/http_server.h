@@ -40,6 +40,10 @@ int http_server_start_timeout(const char* wifi_ssid, const char* wifi_password, 
 int http_server_start(const char* wifi_ssid, const char* wifi_password, const char* hostname, u16_t host_port);
 int http_server_stop(void);
 
+// Serve HTTP on host_port over an already-connected Wi-Fi network (see
+// wifi_start_multi). Keeps serving across Wi-Fi reconnects. Returns 0 on success.
+int http_server_listen(u16_t host_port);
+
 void html_server_register_generator(const char *request_str, html_page_generator_func_t html_generator_func);
 void html_server_register_post_handler(const char *request_str, html_post_handler_func_t handler);
 int html_server_send_get_responce(TCP_CONNECTION_T* connection, const char* data, const unsigned int data_len);

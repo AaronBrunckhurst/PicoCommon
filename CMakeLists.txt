@@ -35,6 +35,7 @@ add_subdirectory(filesystem)
 add_subdirectory(ap_website)
 add_subdirectory(http_server)
 add_subdirectory(system)
+add_subdirectory(wifi_settings)
 
 # Linking Pico libraries
 target_link_libraries(${PROJECT_NAME} PUBLIC
@@ -48,6 +49,7 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     ap_website
     http_server
     system
+    wifi_settings
 )
 
 # Enable usb output, disable uart output

@@ -21,6 +21,10 @@
 #define MEM_ALIGNMENT 4
 #define MEM_SIZE 4000
 #define MEMP_NUM_TCP_SEG 32
+// Each Wi-Fi reconnect (wifi_start_multi) restarts DHCP and any mDNS responder,
+// which arm lwIP timers. The default pool is sized only for lwIP's own timers and
+// ran out on the second reconnect, panicking with "pool MEMP_SYS_TIMEOUT is empty".
+#define MEMP_NUM_SYS_TIMEOUT (LWIP_NUM_SYS_TIMEOUT_INTERNAL + 10)
 #define MEMP_NUM_ARP_QUEUE 10
 #define PBUF_POOL_SIZE 24
 #define LWIP_ARP 1
