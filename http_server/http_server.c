@@ -134,12 +134,23 @@ int handle_tcp_data(const char* data, const unsigned int data_len, TCP_CONNECTIO
     return ERR_OK;
 }
 
-int http_server_start_timeout(const char* wifi_ssid, const char* wifi_password, uint32_t wifi_connect_timeout_ms, const char* hostname, u16_t host_port)
+static void http_server_setup(void)
 {
     tcp_server_debug_prints = http_server_debug_prints;
     tcp_server_max_read_size = MAX_REQUEST_SIZE;
     tcp_server_on_data_recived = handle_tcp_data;
+}
+
+int http_server_start_timeout(const char* wifi_ssid, const char* wifi_password, uint32_t wifi_connect_timeout_ms, const char* hostname, u16_t host_port)
+{
+    http_server_setup();
     return tcp_server_start_timeout(wifi_ssid, wifi_password, wifi_connect_timeout_ms, hostname, host_port);
+}
+
+int http_server_listen(u16_t host_port)
+{
+    http_server_setup();
+    return tcp_server_listen(host_port);
 }
 int http_server_start(const char* wifi_ssid, const char* wifi_password, const char* hostname, u16_t host_port)
 {
