@@ -36,6 +36,12 @@ int tcp_server_start_timeout(const char* wifi_ssid, const char* wifi_password, u
 int tcp_server_start(const char* wifi_ssid, const char* wifi_password, const char* hostname, u16_t host_port);
 int tcp_server_stop(void);
 
+// Start listening on host_port without touching Wi-Fi: connect first (for example
+// with wifi_start_multi). The server listens on any address, so it keeps working
+// when Wi-Fi reconnects, even to a different network. Returns 0 on success (or if
+// already listening), 3 or 4 on failure, like tcp_server_start.
+int tcp_server_listen(u16_t host_port);
+
 
 #ifdef __cplusplus
 };

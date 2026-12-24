@@ -86,7 +86,12 @@ extern "C" void serial_poll()
             if(read_char == NEWLINE)
             {
                 recive_buffer[recive_buffer_index] = '\0';
-                printf("Recived: \"%s\".\n", recive_buffer);
+                // Don't echo secrets: for commands like set_wifi_password, show only the name.
+                const char* space = strchr(recive_buffer, ' ');
+                if (space && strstr(recive_buffer, "password") != NULL && strstr(recive_buffer, "password") < space)
+                    printf("Recived: \"%.*s ****\".\n", (int)(space - recive_buffer), recive_buffer);
+                else
+                    printf("Recived: \"%s\".\n", recive_buffer);
                 if(recive_buffer_index != 0) {                    
                     run_command();          
                     recive_buffer_index = 0;          

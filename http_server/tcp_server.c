@@ -252,6 +252,15 @@ int tcp_server_start_timeout(const char* wifi_ssid, const char* wifi_password, u
         return wifi_start_status;
     }
 
+    return tcp_server_listen(host_port);
+}
+
+int tcp_server_listen(u16_t host_port)
+{
+    if (tcp_server_is_running()) {
+        return 0;
+    }
+
     tcp_server_state = tcp_server_init();
     if (!tcp_server_state) {
         DEBUG_printf("failed to allocate tcp_server_state\n");
@@ -261,10 +270,12 @@ int tcp_server_start_timeout(const char* wifi_ssid, const char* wifi_password, u
     bool tcp_server_open_sucess = tcp_server_open(tcp_server_state, host_port);
     if (!tcp_server_open_sucess) {
         DEBUG_printf("failed to open tcp server\n");
+        free(tcp_server_state);
+        tcp_server_state = NULL;
         return 4;
     }
 
-    last_wifi_ssid = wifi_ssid;
+    last_wifi_ssid = wifi_connected_ssid();
 
     return 0;
 }
